@@ -1,0 +1,89 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/rp-domain",
+    "crates/rp-vision",
+    "crates/rp-runtime",
+    "crates/rp-replay",
+    "crates/rp-eval",
+    "crates/rp-viz",
+    "crates/rp-cli",
+    "crates/rp-arch-tests",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+license = "Apache-2.0"
+repository = "https://github.com/the-wiii-lab/certivio"
+authors = ["The Wiii Lab contributors"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unused_qualifications = "warn"
+trivial_numeric_casts = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
+unwrap_used = "warn"
+expect_used = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+module_name_repetitions = "allow"
+cast_precision_loss = "allow"
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+cast_possible_wrap = "allow"
+similar_names = "allow"
+many_single_char_names = "allow"
+too_many_lines = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+
+[workspace.dependencies]
+rp-domain = { path = "crates/rp-domain" }
+rp-vision = { path = "crates/rp-vision" }
+rp-runtime = { path = "crates/rp-runtime" }
+rp-replay = { path = "crates/rp-replay" }
+rp-eval = { path = "crates/rp-eval" }
+rp-viz = { path = "crates/rp-viz" }
+
+nalgebra = { version = "0.35.0", features = ["serde-serialize"] }
+kornia-image = "0.2.0"
+kornia-imgproc = "0.2.0"
+kornia-3d = "0.2.0"
+kornia-apriltag = "0.2.0"
+rerun = { version = "0.40.0", default-features = false, features = ["sdk", "glam"] }
+thiserror = "2.0.21"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
+crc32fast = "1.5.6"
+sha2 = "0.11.3"
+mcap = { version = "0.26.0", default-features = false }
+png = "0.18.1"
+csv = "1.4.0"
+clap = { version = "4.6.10", features = ["derive"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "fmt"] }
+dhat = "0.3.3"
+loom = "0.7"
+proptest = "1.12.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[profile.release-fast]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
+strip = "none"

@@ -1,0 +1,23 @@
+CertiVIO
+The Wiii Lab
+
+This distribution includes Rust code from the RoboPercept-RS project.
+The rp-* crate names and serialized data identifiers are retained for compatibility.
+
+The place encoder in crates/rp-vision/src/neuro_place_w.bin holds 14,432
+little-endian f32 parameters. The project's training record lists EuRoC
+MH_01_easy and V1_01_easy and TUM VI room1 (512 x 512, 16-bit).
+The training routine is in crates/rp-cli/src/neuro_vpr.rs.
+SHA-256 5903d80f11efbedaa9e4a5a64831525eb46ee7a4a627f49b82d127fa43cbfc1f
+
+The residual model in crates/rp-vision/src/neuro_weights.rs has 483
+parameters. Its training used simulated data and diagnostics from EuRoC
+MH_01_easy through MH_03_medium. Treat these sequences as training inputs
+when designing evaluation splits for the respective models.
+
+Dataset credits
+M. Burri et al., The EuRoC micro aerial vehicle datasets, 2016.
+D. Schubert et al., The TUM VI Benchmark for Evaluating Visual-Inertial Odometry, 2018.
+
+The example graphs are synthetic. No benchmark recordings are distributed.
+Dependencies remain under their respective licenses.

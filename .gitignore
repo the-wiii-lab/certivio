@@ -1,0 +1,15 @@
+/target/
+/build/
+/testdata/
+/rechecked*/
+/.venv/
+__pycache__/
+*.pyc
+*.log
+.env*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.rrd
+*.mcap

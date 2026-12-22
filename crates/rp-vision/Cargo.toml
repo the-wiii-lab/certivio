@@ -1,0 +1,25 @@
+[package]
+name = "rp-vision"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+loom = ["dep:loom"]
+
+[dependencies]
+rp-domain.workspace = true
+nalgebra.workspace = true
+kornia-image.workspace = true
+kornia-imgproc.workspace = true
+kornia-apriltag.workspace = true
+thiserror.workspace = true
+loom = { workspace = true, optional = true }
+
+[dev-dependencies]
+proptest.workspace = true

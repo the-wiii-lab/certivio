@@ -1,0 +1,21 @@
+[package]
+name = "rp-viz"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+rerun-sdk = ["dep:rerun"]
+
+[dependencies]
+rp-domain.workspace = true
+rp-eval.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+rerun = { workspace = true, optional = true }

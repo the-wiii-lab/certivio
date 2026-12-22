@@ -1,0 +1,28 @@
+[package]
+name = "rp-arch-tests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+default = []
+loom = ["rp-vision/loom", "dep:loom"]
+
+[dependencies]
+rp-domain.workspace = true
+rp-vision.workspace = true
+rp-runtime.workspace = true
+rp-replay.workspace = true
+rp-eval.workspace = true
+nalgebra.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+loom = { workspace = true, optional = true }
+
+[dev-dependencies]
+dhat.workspace = true
