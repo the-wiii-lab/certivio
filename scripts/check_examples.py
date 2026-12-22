@@ -17,8 +17,8 @@ def verify(binary, path):
     )
 
 
-def check(binary):
-    folder = Path(__file__).resolve().parents[1] / "examples"
+def check(binary, folder=None):
+    folder = folder or Path(__file__).resolve().parents[1] / "examples"
     for tag, gap, expected in (("4p8", 0.048, True), ("5p2", 0.052, False)):
         path = folder / f"gate_boundary_{tag}pct.json"
         result = verify(binary, path)

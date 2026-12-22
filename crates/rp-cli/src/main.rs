@@ -729,7 +729,7 @@ fn dispatch(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
             let mut stdout = std::io::stdout().lock();
             writeln!(
                 stdout,
-                "exported 10 synthetic adversarial CertBA-SE3 bundles to {}",
+                "exported the synthetic CertBA-SE3 suite to {}",
                 out_dir.display()
             )?;
         }

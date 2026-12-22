@@ -1,53 +1,72 @@
-# CertiVIO
+<p align="center">
+  <a href="https://github.com/the-wiii-lab"><img src="https://raw.githubusercontent.com/the-wiii-lab/.github/f2ad7365f5aa42e25504e4b049c7921bb5fe32af/profile/assets/avatar.png" width="68" height="68" alt="The Wiii Lab"></a>
+</p>
 
-**How much could another round of optimization improve a stereo registration estimate?**
+<h1 align="center">CertiVIO</h1>
 
-CertiVIO is a Rust workspace for stereo visual–inertial odometry, loop closure and numerical verification. It records a candidate solution and the fixed graph it came from. A separate checker reconstructs the objective and bounds the cost a better solution could save.
+<p align="center">Stereo-inertial SLAM in Rust with independently checkable bounds on registration cost</p>
 
-A graph can have a tight cost bound and still put the robot in the wrong place. A bad loop closure, for example, can make the wrong poses fit the measurements well. Evaluate position error separately against ground truth.
+<p align="center">
+  <a href="REPRODUCING.md">Setup</a> ·
+  <a href="examples/README.md">Examples</a> ·
+  <a href="REPRODUCING.md#run-a-stereo-sequence">Run your data</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a> ·
+  <a href="CITATION.cff">Cite</a> ·
+  <a href="LICENSE">Apache-2.0</a>
+</p>
 
-## Try two graphs
+**If the optimizer kept running, how much could the cost still fall?**
 
-The examples use synthetic data. The workspace pins Rust 1.97.1. Install [rustup](https://rustup.rs/) and the native build tools for your system. From the repository root, run
+CertiVIO saves the estimated poses and the fixed registration graph behind them. A separate checker uses the exported camera-pair statistics to bound how much a better solution could reduce the cost with the same observations, associations and weights.
 
-```sh
-cargo build --locked --release -p rp-cli --bin rp-cli
-cargo run --locked --release -p rp-cli --bin rp-cli -- verify-cert --bundle examples/gate_boundary_4p8pct.json
-```
+Consider two synthetic graphs with ten poses each. On the first, the checker bounds any further improvement at about 4.8%. On the second, its bound reaches 5.2%. The second result leaves the 5% question open. A better solution might save much less.
 
-To check both examples and one deliberately invalid graph, run the small Python script with the path to your executable. It uses only the standard library.
+![Upper bounds on possible improvement for two synthetic graphs. Graph A passes at 4.80 percent. Graph B is refused at 5.20 percent.](docs/gate.svg)
 
-```sh
-python scripts/check_examples.py target/release/rp-cli
-```
+## Try it
 
-On Windows use `python scripts/check_examples.py target/release/rp-cli.exe`. If you set `CARGO_TARGET_DIR`, use that directory in place of `target`.
-
-| Synthetic input | Upper bound on relative improvement | Decision | CLI exit |
-| --- | ---: | --- | ---: |
-| [4.8%](examples/gate_boundary_4p8pct.json) | 4.80% | Certified | 0 |
-| [5.2%](examples/gate_boundary_5p2pct.json) | 5.20% | Refused | 1 |
-
-Read `schema_valid` and `exported_bounds_consistent` before interpreting the decision. Both examples have `decision_agrees = true`. That field tells you the solver and checker agree. The actual verdict is `independent_certified`. A refusal leaves the possible improvement unresolved. A malformed input can also give a nonzero exit.
-
-## Run a stereo sequence
-
-Use a calibrated EuRoC-style `mav0` directory with synchronized stereo frames and IMU measurements. Replace `PATH_TO_MAV0` with the local directory.
+With [Rust via rustup](https://rustup.rs/), native build tools and Python 3.11 or later, run
 
 ```sh
-cargo run --release --locked -p rp-cli --bin rp-cli -- run-euroc --dataset PATH_TO_MAV0 --stereo --stereo-mode certi-vio-loop --threads 4 --report run.json --export-cert-bundle graph.json
-cargo run --release --locked -p rp-cli --bin rp-cli -- verify-cert --bundle graph.json
+git clone https://github.com/the-wiii-lab/certivio.git
+cd certivio
+python scripts/verify.py
 ```
 
-The verifier starts at the exported camera-pair statistics. It assumes the chosen associations, weights and graph stay fixed. It cannot recover information discarded before export. The relative gate uses a positive cost denominator. A separate absolute test handles eligible near-zero cases.
+The first build downloads the locked dependencies. The script checks both files, regenerates the examples in a temporary directory and repeats the checks. It also verifies that a malformed graph is rejected. No benchmark downloads or Python packages are needed.
 
-## Read the code
+```text
+gate_boundary_4p8pct.json   4.80%   certified
+gate_boundary_5p2pct.json   5.20%   refused
+invalid.json   invalid graph rejected
+```
 
-| Question | Start here |
+Prefer Rust alone? Check [graph A](examples/gate_boundary_4p8pct.json) directly.
+
+```sh
+cargo run --quiet --release --locked -p rp-cli --bin rp-cli -- verify-cert --bundle examples/gate_boundary_4p8pct.json
+```
+
+## Read the verdict
+
+The verifier checks the export, constructs a feasible candidate and evaluates the bound. Compare the [two example reports](examples/README.md) before using the result in another program.
+
+| Question | Field | Graph A | Graph B |
+| --- | --- | :---: | :---: |
+| Did the input pass schema checks? | `schema_valid` | true | true |
+| Do the solver and checker agree? | `decision_agrees` | true | true |
+| Did the relative certificate pass? | `certified_relative_5pct` | true | false |
+| Did the checker issue a certificate? | `independent_certified` | true | false |
+
+**A cost bound has no units of distance.** If a loop closure links two different corridors, the wrong trajectory can still fit that graph well. Measure trajectory error separately against ground truth.
+
+## Follow a frame through the system
+
+| Step | Implementation |
 | --- | --- |
-| When does an update become visible? | [Stereo runtime](crates/rp-runtime/src/stereo_runtime.rs) and [pose graph](crates/rp-vision/src/pose_graph.rs) |
-| How are landmarks eliminated? | [Schur reduction](crates/rp-vision/src/cert_ba_schur.rs) |
-| Where is the bound computed? | [Registration](crates/rp-vision/src/cert_ba_se3.rs) and [numerical bounds](crates/rp-vision/src/cert_bound.rs) |
-| How does the checker reach a verdict? | [Wire format and decisions](crates/rp-cli/src/cert_audit.rs), [assembly](crates/rp-cli/src/cert_audit_asm.rs) and [factorization](crates/rp-cli/src/cert_audit_ldlt.rs) |
+| Process stereo frames and IMU samples | [Stereo runtime](crates/rp-runtime/src/stereo_runtime.rs) |
+| Apply graph updates | [Pose graph](crates/rp-vision/src/pose_graph.rs) |
+| Eliminate landmarks and evaluate the candidate | [Schur reduction](crates/rp-vision/src/cert_ba_schur.rs) · [Registration](crates/rp-vision/src/cert_ba_se3.rs) |
+| Export the fixed problem and recompute the bound | [Export](crates/rp-vision/src/cert_ba_export.rs) · [Assembly](crates/rp-cli/src/cert_audit_asm.rs) · [Factorization](crates/rp-cli/src/cert_audit_ldlt.rs) · [Verdict](crates/rp-cli/src/cert_audit.rs) |
 
-See [contributing and tests](CONTRIBUTING.md) and [parameter provenance](NOTICE). The software is distributed under the [Apache License 2.0](LICENSE). Obtain benchmark data separately under the terms of each provider.
+[Run a stereo sequence](REPRODUCING.md#run-a-stereo-sequence) with your own calibration and measurements. See [NOTICE](NOTICE) for the training inputs of the bundled parameters. Cite the [software](CITATION.cff) together with the commit used for your experiment.

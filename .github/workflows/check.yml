@@ -1,0 +1,31 @@
+name: Verify CertiVIO
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CARGO_BUILD_JOBS: "3"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check documentation links
+        run: python3 scripts/verify.py --docs-only
+      - name: Check toolchain and run examples, tests and Clippy
+        run: |
+          rustc -Vv
+          python3 scripts/verify.py --full

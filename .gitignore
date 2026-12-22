@@ -13,3 +13,6 @@ __pycache__/
 Thumbs.db
 *.rrd
 *.mcap
+/graph.json
+/run.json
+/local-runs/
